@@ -4,6 +4,28 @@ The per-patch-set breakdown, newest first. Each set is built on top of
 the previous one; see the README for the build pipeline and the feature
 overview.
 
+## Patch set v12 — live BGP Sessions refresh
+
+Patch set v12 (`build-patched-v12.py`) is built **on top of patch set v11**
+and adds the fix below plus a version stamp (version **3.43.104.6**, file
+size unchanged; one 6B `.text` hook). The new cave is assembled from
+`asm/bgp_session_refresh.s`:
+
+* **Routing → BGP → Sessions refreshes live** — a jg `map` container
+  only polls when its descriptor carries `autorefresh:<ms>` (Interfaces:
+  `path:[20,0],autorefresh:1000`); every other list waits for router
+  notifications. The RouterOS 7 BGP Session map (`path:[44,33]`, `ro:1`)
+  has no `autorefresh`, and the router does not notify on session
+  state/counter changes, so the tab only updated on F5 or a tab switch.
+  `CMap::createContainer` (0x484F08) now treats path `[44,33]` as
+  `autorefresh:1000` (hook @0x485051 → a 45B cave @0x65D000); the object
+  map's own poll timer does the rest, exactly as for Interfaces — armed
+  while the table window is open, removed when it closes. A jg that does
+  carry `autorefresh` keeps its own interval.
+* **Version stamp**: `3.43.104.5` → `3.43.104.6`.
+
+Trade-offs: unsigned, 2,483,712 bytes; needs GNU binutils to build.
+
 ## Patch set v11 — ESR counter grouping + Use UTF-8 option
 
 Patch set v11 (`build-patched-v11.py`) is built **on top of patch set v10**
