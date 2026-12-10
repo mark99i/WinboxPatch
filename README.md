@@ -68,6 +68,9 @@ breakdown lives in the [CHANGELOG](CHANGELOG.md).
 * **WiFi → Configuration** — saving no longer submits an
   empty value of `interworking.realms-raw`
   - relevant for all ROS versions
+* **Routing → BGP → Sessions refreshes live** — the tab polls every
+  second like Interfaces, instead of updating only on F5 or a tab switch
+  - relevant for all ROS 7 versions
 * **"Use UTF-8" option** — a compatibility layer for the non-English
   data WinBox 4 writes (Russian list comments, a Russian WiFi SSID):
   UTF-8 ↔ ACP conversion at the M2 boundary, OFF by default = stock
@@ -153,6 +156,7 @@ python ./build-patched-v8.py  # -> winbox64.v3.43p8.exe  (v7 + Win7 launch + NTP
 python ./build-patched-v9.py  # -> winbox64.v3.43p9.exe  (v8 + Policy Rules fix + in-memory Ping/TR fields)
 python ./build-patched-v10.py # -> winbox64.v3.43p10.exe (v9 + ESR grouping fix + 7.24.5 connection fix)
 python ./build-patched-v11.py # -> winbox64.v3.43p11.exe (v10 + ESR counter grouping + Use UTF-8 option)
+python ./build-patched-v12.py # -> winbox64.v3.43p12.exe (v11 + live BGP Sessions refresh)
 ```
 
 Each patch set takes the previous output as its input. All
@@ -167,10 +171,10 @@ scripts:
 ## CI / Releases
 
 `.github/workflows/build-and-release.yml` runs on **every push to `master`**
-(and manually via `workflow_dispatch`): it builds all eleven patch sets on an
+(and manually via `workflow_dispatch`): it builds all twelve patch sets on an
 Ubuntu runner — where the real GNU assembler assembles the cave/converter
 sources from the `asm/` folder — verifies all SHA-256
-hashes, and creates eleven GitHub
+hashes, and creates twelve GitHub
 Releases on the first successful run (existing releases are left untouched —
 the builds are byte-deterministic, so there is nothing to update):
 
@@ -198,9 +202,11 @@ the builds are byte-deterministic, so there is nothing to update):
 * **`patched-v10`** — `WinBox 3.43p10`: `winbox64.v3.43p10.exe`
   only — self-contained, plus the ESR number-grouping revert and the
   RouterOS 7.24.5 connection fix
-* **`patched-v11`** — `WinBox 3.43p11` (marked *Latest*): `winbox64.v3.43p11.exe`
+* **`patched-v11`** — `WinBox 3.43p11`: `winbox64.v3.43p11.exe`
   only — self-contained, plus the ESR grouping of read-only counters and
   the "Use UTF-8" option
+* **`patched-v12`** — `WinBox 3.43p12` (marked *Latest*): `winbox64.v3.43p12.exe`
+  only — self-contained, plus the live BGP Sessions refresh
 
 ## Roadmap / TODO
 
